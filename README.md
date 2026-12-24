@@ -1,0 +1,82 @@
+# Verificador de álgebra lineal
+
+Proyecto en Python y NumPy que implementa desde cero tres herramientas de álgebra lineal y compara cada resultado con NumPy.
+
+## Qué hace
+
+- **Determinantes** por expansión de cofactores (recursiva), comparados con `np.linalg.det`.
+- **Sistemas de ecuaciones** por eliminación gaussiana con pivoteo parcial y sustitución hacia atrás. La solución se compara con `np.linalg.solve` y se verifica sustituyéndola en las ecuaciones (`A @ x = b`).
+- **Clasificación de sistemas** m×n en solución única, infinitas soluciones o sin solución, con el teorema de Rouché-Frobenius.
+
+## Objetivos
+
+Quise aplicar lo que aprendí en mis cursos básicos de Python a los temas de Álgebra Superior: implementar desde cero el cálculo de determinantes y la resolución de sistemas de ecuaciones, y usar NumPy para comprobar que mis resultados son correctos.
+
+
+## Estructura
+
+| Archivo | Contenido |
+|---|---|
+| `determinantes.py` | `det_cofactores(A)` |
+| `sistemas.py` | `eliminacion_gaussiana(A, b)` |
+| `clasificacion.py` | `clasificar_sistema(A, b)` |
+| `ejercicios.py` | matrices de prueba tomadas de mi libro de álgebra lineal |
+| `main.py` | ejecuta todo e imprime el informe |
+
+## Cómo ejecutarlo
+
+Requiere Python 3 y NumPy.
+
+```
+pip install -r requirements.txt
+python main.py
+```
+
+## Ejemplo de salida
+
+```
+Determinantes
+Ejercicio      det1       det2    coincide
+------------------------------------------
+1               -15   -15.0000          Sí
+2                 3     3.0000          Sí
+3                47    47.0000          Sí
+4          no es cuadrada
+5              -662  -662.0000          Sí
+
+SISTEMAS
+Ejercicio   coinciden   A @ x = b solución
+--------------------------------------------------
+1                  SI          SI [ 2. -3.  1.]
+2          A debe ser cuadrada
+3          El sistema no tiene solución única
+
+Clasificador
+Ejercicio  tipo
+--------------------------------------------------
+1          Solucion unica
+2          Infinitas soluciones (2 variables libres)
+3          Sin solucion
+
+```
+
+## Qué aprendí
+
+En este proyecto practiqué funciones, variables y bucles, pero sobre todo entendí mucho mejor qué se puede hacer con NumPy:
+
+- **`ndim` y `shape`.** Los usé para validar que una matriz sea cuadrada antes de calcular su determinante o resolver un sistema: `ndim` indica cuántas dimensiones tiene el array, y `shape`, su tamaño en cada una.
+- **Slicing y recursión.** Para obtener cada menor, corté la matriz con slicing (sin la primera fila ni la columna j) y uní los pedazos con `np.hstack`. Luego, `det_cofactores` se llama a sí misma con ese menor y suma `signo * A[0, j] * det_cofactores(menor)` para cada columna, hasta llegar al caso base de una matriz 1×1.
+- **Pivoteo parcial.** En la eliminación gaussiana, `np.argmax` junto con `np.abs` elige como pivote el de mayor valor absoluto. Así los factores quedan entre −1 y 1 y se reducen los errores de redondeo. Además, `np.isclose(M[p, k], 0)` detecta cuando incluso el mejor pivote disponible es casi 0: en ese caso el sistema no tiene solución única, y ese chequeo garantiza que nunca se divida entre 0 al calcular el factor.
+- **Broadcasting.** En la operación de fila `M[i] - factor * M[k]`, un solo número multiplica la fila completa, y NumPy lo aplica a cada elemento sin necesidad de un bucle `for`. El código queda más limpio y más rápido. Funciona entre arrays de formas distintas siempre que sean compatibles; el caso más simple es un escalar con un vector o una matriz.
+- **Comparar decimales con `np.isclose` y `np.allclose`, no con `==`.** Los decimales se guardan redondeados en binario y cada operación acumula pequeños errores: NumPy calculó 11.999… para un determinante que vale exactamente 12. `==` exige igualdad exacta; `isclose` acepta una tolerancia.
+- **`axis`.** Indica a lo largo de qué dimensión actúa una operación. En una matriz, `axis=0` corresponde a las filas y `axis=1` a las columnas, en el mismo orden que en matemáticas: una matriz de 3×2 tiene `shape` (3, 2). Por ejemplo, `np.delete(A[1:], j, axis=1)` quita la columna j y es otra forma de armar el menor.
+  Aprendí a distinguir dos tipos de operaciones: las que recorren un eje, como `M.sum(axis=0)`, que suma bajando por las filas y deja un resultado por columna, y las que eligen una posición, como `np.delete(M, 2, axis=0)`, donde el axis indica que el 2 es un número de fila.
+## Limitaciones y próximos pasos
+
+- El número de operaciones de los cofactores crece como n!, así que no sirve para matrices grandes. NumPy calcula el determinante con factorización LU, que es mucho más rápida.
+- La eliminación solo resuelve sistemas cuadrados con solución única; los demás casos los identifica el clasificador.
+- Próximos pasos: [por ejemplo, vectorizar la eliminación con broadcasting o agregar Gauss-Jordan y la matriz inversa.]
+
+## Autor
+
+Manuel Rivera, estudiante de la Licenciatura en Matemáticas, UASD.
