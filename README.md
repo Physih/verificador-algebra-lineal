@@ -15,13 +15,13 @@ Quise aplicar lo que aprendí en mis cursos básicos de Python a los temas de Á
 
 ## Estructura
 
-| Archivo | Contenido |
-|---|---|
+| Archivo            | Contenido |
+|--------------------|---|
 | `determinantes.py` | `det_cofactores(A)` |
-| `sistemas.py` | `eliminacion_gaussiana(A, b)` |
-| `clasificacion.py` | `clasificar_sistema(A, b)` |
-| `ejercicios.py` | matrices de prueba tomadas de mi libro de álgebra lineal |
-| `main.py` | ejecuta todo e imprime el informe |
+| `sistemas.py`      | `eliminacion_gaussiana(A, b)` |
+| `clasificador.py`  | `clasificar_sistema(A, b)` |
+| `ejercicios.py`    | matrices de prueba tomadas de mi libro de álgebra lineal |
+| `main.py`          | ejecuta todo e imprime el informe |
 
 ## Cómo ejecutarlo
 
@@ -75,7 +75,7 @@ En este proyecto practiqué funciones, variables y bucles, pero sobre todo enten
 
 - El número de operaciones de los cofactores crece como n!, así que no sirve para matrices grandes. NumPy calcula el determinante con factorización LU, que es mucho más rápida.
 - La eliminación solo resuelve sistemas cuadrados con solución única; los demás casos los identifica el clasificador.
-- Próximos pasos: [por ejemplo, vectorizar la eliminación con broadcasting o agregar Gauss-Jordan y la matriz inversa.]
+- Próximos pasos: por ejemplo, vectorizar la eliminación con broadcasting o agregar Gauss-Jordan y la matriz inversa.
 
 ## Autor
 
