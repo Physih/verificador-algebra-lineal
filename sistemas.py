@@ -1,7 +1,7 @@
 import numpy as np
 
 
-def eliminacion_gaussiana(A, b):
+def eliminacion_gaussiana(A, b, tol= 1e-8):
 #resolver ax = b por eliminacion gaussiana con pivoteo parcial
 
     if A.ndim != 2 or A.shape[0] != A.shape[1]:
@@ -16,7 +16,7 @@ def eliminacion_gaussiana(A, b):
     for k in range(n):
         p = np.argmax(np.abs(M[k:, k])) + k
 
-        if np.isclose(M[p, k], 0):
+        if np.isclose(M[p, k], 0, atol=tol):
             raise ValueError("El sistema no tiene solución única")
 
         M[[k, p]] = M[[p, k]]
