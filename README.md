@@ -20,8 +20,10 @@ Quise aplicar lo que aprendí en mis cursos básicos de Python a los temas de Á
 | `determinantes.py` | `det_cofactores(A)` |
 | `sistemas.py`      | `eliminacion_gaussiana(A, b)` |
 | `clasificador.py`  | `clasificar_sistema(A, b)` |
-| `ejercicios.py`    | matrices de prueba tomadas de mi libro de álgebra lineal |
-| `main.py`          | ejecuta todo e imprime el informe |
+| `ejercicios.py`    | `carga los ejercicios de datos`|
+| `main.py`          | `ejecuta todo e imprime el informe` |
+| `datos/determinantes/` | Una matriz por archivo CSV (`d01.csv`, `d02.csv`, …) |
+| `datos/sistemas/`      | Una matriz aumentada por archivo CSV (`s01.csv`, …); la última columna es b |
 
 ## Cómo ejecutarlo
 
@@ -31,6 +33,10 @@ Requiere Python 3 y NumPy.
 pip install -r requirements.txt
 python main.py
 ```
+## Como agregar un ejercicio
+
+Cada ejercicio es un CSV en su carpeta, con una fila de la matriz por linea y los números separados por comas.
+
 
 ## Ejemplo de salida
 
@@ -38,25 +44,30 @@ python main.py
 Determinantes
 Ejercicio      det1       det2    coincide
 ------------------------------------------
-1               -15   -15.0000          Sí
-2                 3     3.0000          Sí
-3                47    47.0000          Sí
-4          no es cuadrada
-5              -662  -662.0000          Sí
+d01           -15.0   -15.0000          Sí
+d02             3.0     3.0000          Sí
+d03            47.0    47.0000          Sí
+d04        no es cuadrada
+d05          -662.0  -662.0000          Sí
+d06             0.0    -0.0000          Sí
+d07            90.0    90.0000          Sí
 
 SISTEMAS
 Ejercicio   coinciden   A @ x = b solución
 --------------------------------------------------
-1                  SI          SI [ 2. -3.  1.]
-2          A debe ser cuadrada
-3          El sistema no tiene solución única
+s01                SI          SI [ 2. -3.  1.]
+s02        A debe ser cuadrada
+s03        El sistema no tiene solución única
+s04                SI          SI [1. 2. 1.]
+s05        El sistema no tiene solución única
 
-Clasificador
 Ejercicio  tipo
 --------------------------------------------------
-1          Solucion unica
-2          Infinitas soluciones (2 variables libres)
-3          Sin solucion
+s01        Solucion unica
+s02        Infinitas soluciones (2 variables libres)
+s03        Sin solucion
+s04        Solucion unica
+s05        Infinitas soluciones (1 variables libres)
 
 ```
 
@@ -71,6 +82,8 @@ En este proyecto practiqué funciones, variables y bucles, pero sobre todo enten
 - **Comparar decimales con `np.isclose` y `np.allclose`, no con `==`.** Los decimales se guardan redondeados en binario y cada operación acumula pequeños errores: NumPy calculó 11.999… para un determinante que vale exactamente 12. `==` exige igualdad exacta; `isclose` acepta una tolerancia.
 - **`axis`.** Indica a lo largo de qué dimensión actúa una operación. En una matriz, `axis=0` corresponde a las filas y `axis=1` a las columnas, en el mismo orden que en matemáticas: una matriz de 3×2 tiene `shape` (3, 2). Por ejemplo, `np.delete(A[1:], j, axis=1)` quita la columna j y es otra forma de armar el menor.
   Aprendí a distinguir dos tipos de operaciones: las que recorren un eje, como `M.sum(axis=0)`, que suma bajando por las filas y deja un resultado por columna, y las que eligen una posición, como `np.delete(M, 2, axis=0)`, donde el axis indica que el 2 es un número de fila.
+- **`pathlib`**: aprendí a manejar rutas como objetos Path. Con Path(__file__).parent, el programa ubica la carpeta datos/ a partir de dónde está ejercicios.py, así que funciona aunque lo ejecute desde otra carpeta. Con glob("*.csv") encuentra por su cuenta los CSV de cada carpeta, y con sorted los ordena. Gracias a eso, para agregar un ejercicio basta con crear un archivo, sin cambiar el código.
+- **`Diccionarios`**`{ruta.stem: np.loadtxt(ruta, ...) for ruta in ...}` arma en una sola línea un diccionario donde la clave es el nombre de cada archivo y el valor es su matriz. Con .items() recorro el nombre y la matriz al mismo tiempo.
 ## Limitaciones y próximos pasos
 
 - El número de operaciones de los cofactores crece como n!, así que no sirve para matrices grandes. NumPy calcula el determinante con factorización LU, que es mucho más rápida.
