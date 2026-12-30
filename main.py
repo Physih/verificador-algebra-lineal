@@ -19,14 +19,16 @@ for nombre, D in matrices_det.items():
         print(f"{nombre:<10} no es cuadrada")
 
 #Seccion 2: sistemas
+
+sis_ab = [(nombre, E[:, :-1], E[:, -1]) for nombre, E in matrices_sis.items()]
+
 print()
 print("SISTEMAS")
 print(f"{'Ejercicio':<10} {'coinciden':>10} {'A @ x = b':>11} solución")
 print("-" * 50)
 
-for nombre, E in matrices_sis.items():
-    A = E[:, :-1]
-    b = E[:, -1]
+for nombre, A, b in sis_ab:
+
     try:
         x = eliminacion_gaussiana(A, b)
         coincide = "SI" if np.allclose(x, np.linalg.solve(A,b)) else "NO"
@@ -42,7 +44,6 @@ print("Clasificador")
 print(f"{'Ejercicio':<10} tipo")
 print("-" * 50)
 
-for nombre, E in matrices_sis.items():
-    A = E[:, :-1]
-    b = E[:, -1]
+for nombre, A, b in sis_ab:
+
     print(f"{nombre:<10} {clasificar_sistema(A,b)}")
