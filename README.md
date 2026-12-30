@@ -33,6 +33,8 @@ Requiere Python 3 y NumPy.
 pip install -r requirements.txt
 python main.py
 ```
+Al ejecutar el informe con los resultados se muestra en la consola y se guarda en informe.txt, que se crea o reemplaza cada vez que corres el programa.
+
 ## Como agregar un ejercicio
 
 Cada ejercicio es un CSV en su carpeta, con una fila de la matriz por linea y los números separados por comas.
@@ -84,6 +86,7 @@ En este proyecto practiqué funciones, variables y bucles, pero sobre todo enten
   Aprendí a distinguir dos tipos de operaciones: las que recorren un eje, como `M.sum(axis=0)`, que suma bajando por las filas y deja un resultado por columna, y las que eligen una posición, como `np.delete(M, 2, axis=0)`, donde el axis indica que el 2 es un número de fila.
 - **`pathlib`**: aprendí a manejar rutas como objetos Path. Con Path(__file__).parent, el programa ubica la carpeta datos/ a partir de dónde está ejercicios.py, así que funciona aunque lo ejecute desde otra carpeta. Con glob("*.csv") encuentra por su cuenta los CSV de cada carpeta, y con sorted los ordena. Gracias a eso, para agregar un ejercicio basta con crear un archivo, sin cambiar el código.
 - **`Diccionarios`**`primero cargué los CSV con {ruta.stem: np.loadtxt(ruta, ...) for ruta in ...}, que arma en una sola línea un diccionario con el nombre de cada archivo como clave y su matriz como valor. Después la cambié por un for con try/except, porque un try no cabe dentro de una comprensión. Las comprensiones sirven para transformaciones simples, y cuando hay que manejar errores conviene volver al for. Con .items() recorro el nombre y la matriz al mismo tiempo.
+- **`Escritura de archivos`** with open(ruta, "w", encoding="utf-8") as f: abre el archivo y lo cierra automáticamente cuando termina el bloque. "w" lo crea o lo reemplaza en cada ejecución, y encoding="utf-8" evita problemas con los acentos en Windows. Con print(texto, file=f), el mismo print escribe en el archivo en vez de en la pantalla.
 ## Limitaciones y próximos pasos
 
 - El número de operaciones de los cofactores crece como n!, así que no sirve para matrices grandes. NumPy calcula el determinante con factorización LU, que es mucho más rápida.
