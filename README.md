@@ -24,6 +24,7 @@ Quise aplicar lo que aprendí en mis cursos básicos de Python a los temas de Á
 | `main.py`          | `ejecuta todo e imprime el informe` |
 | `datos/determinantes/` | Una matriz por archivo CSV (`d01.csv`, `d02.csv`, …) |
 | `datos/sistemas/`      | Una matriz aumentada por archivo CSV (`s01.csv`, …); la última columna es b |
+| `tiempos.py` | Mide el tiempo de `det_cofactores` contra `np.linalg.det` |
 
 ## Cómo ejecutarlo
 
@@ -73,6 +74,27 @@ s05        Infinitas soluciones (1 variables libres)
 
 ```
 
+## Tiempos
+
+`tiempos.py` compara cuánto tarda `det_cofactores` con lo que tarda `np.linalg.det`, usando matrices aleatorias de n×n para n de 2 a 8. Cada tiempo es el mínimo de cuatro ejecuciones.
+
+| n | Cofactores (ms) | NumPy (ms) | Crecimiento de cofactores |
+|--:|----------------:|-----------:|--------------------------:|
+| 2 |           0.047 |     0.0984 |                         — |
+| 3 |           0.056 |     0.0175 |                      ×1.2 |
+| 4 |           0.184 |     0.0119 |                      ×3.3 |
+| 5 |           0.987 |     0.0208 |                      ×5.4 |
+| 6 |           8.132 |     0.0362 |                      ×8.2 |
+| 7 |          46.654 |     0.0375 |                      ×5.7 |
+| 8 |         342.959 |     0.0354 |                      ×7.4 |
+
+- **Cofactores crece como n!.** Para desarrollar una matriz de n×n hay que calcular n determinantes de tamaño n−1, así que cada fila tarda unas n veces más que la anterior. De n = 5 a n = 8, el tiempo se multiplicó por unos 350, muy cerca de 6 · 7 · 8 = 336.
+- **NumPy casi no cambia.** Lleva la matriz a forma triangular, como la eliminación gaussiana de `sistemas.py`, y multiplica la diagonal. Ese método crece aproximadamente como n³. Con n = 8 ya es casi 10 000 veces más rápido.
+- **Con n = 2 gana cofactores,** porque son solo dos multiplicaciones y a NumPy le cuesta más prepararse que calcular.
+- **Estimación para 20×20:** t(20) ≈ t(8) · 20!/8! ≈ 650 000 años.
+
+Los tiempos cambian según la computadora; lo que se mantiene es cómo crecen.
+
 ## Qué aprendí
 
 En este proyecto practiqué funciones, variables y bucles, pero sobre todo entendí mucho mejor qué se puede hacer con NumPy:
@@ -87,6 +109,8 @@ En este proyecto practiqué funciones, variables y bucles, pero sobre todo enten
 - **`pathlib`**: aprendí a manejar rutas como objetos Path. Con Path(__file__).parent, el programa ubica la carpeta datos/ a partir de dónde está ejercicios.py, así que funciona aunque lo ejecute desde otra carpeta. Con glob("*.csv") encuentra por su cuenta los CSV de cada carpeta, y con sorted los ordena. Gracias a eso, para agregar un ejercicio basta con crear un archivo, sin cambiar el código.
 - **`Diccionarios`**`primero cargué los CSV con {ruta.stem: np.loadtxt(ruta, ...) for ruta in ...}, que arma en una sola línea un diccionario con el nombre de cada archivo como clave y su matriz como valor. Después la cambié por un for con try/except, porque un try no cabe dentro de una comprensión. Las comprensiones sirven para transformaciones simples, y cuando hay que manejar errores conviene volver al for. Con .items() recorro el nombre y la matriz al mismo tiempo.
 - **`Escritura de archivos`** with open(ruta, "w", encoding="utf-8") as f: abre el archivo y lo cierra automáticamente cuando termina el bloque. "w" lo crea o lo reemplaza en cada ejecución, y encoding="utf-8" evita problemas con los acentos en Windows. Con print(texto, file=f), el mismo print escribe en el archivo en vez de en la pantalla.
+- **'Tiempos'** Medir tiempos: con time.perf_counter() comprobé en la práctica que el desarrollo por cofactores crece como n!, mientras que NumPy crece mucho más despacio.
+
 ## Limitaciones y próximos pasos
 
 - El número de operaciones de los cofactores crece como n!, así que no sirve para matrices grandes. NumPy calcula el determinante con factorización LU, que es mucho más rápida.
